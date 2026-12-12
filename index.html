@@ -4079,6 +4079,46 @@
       var lombaAdminState = { q: "", kategori: "Semua", pemenang: "Semua" };
       var LOMBA_KATEGORI = ["Belum Dinilai", "Penilaian Juri", "Interaksi Instagram"];
       var LOMBA_PEMENANG = ["Belum Ditentukan", "Juara Terbaik", "Juara Terpopuler", "Bukan Pemenang"];
+      /* Data peserta Lomba Poster tersimpan pusat di Supabase
+         (tabel lomba_poster): siapa pun bisa mendaftar, hanya akun
+         panitia yang bisa membaca/menilai. */
+      var lombaSb = null;
+      function getLombaSb(){
+        if (typeof sb !== "undefined" && sb) return sb;
+        if (lombaSb) return lombaSb;
+        if (window.supabase && window.supabase.createClient){
+          lombaSb = window.supabase.createClient(
+            "https://prjegejvmhgxjtpmyidr.supabase.co",
+            "sb_publishable_OM2e0IpuCwYc3xSlor2N_A__o-e_pvr");
+        }
+        return lombaSb;
+      }
+      function loadLombaFromSupabase(){
+        var client = getLombaSb();
+        if (!client) return;
+        client.from("lomba_poster").select("*").order("created_at", { ascending: true })
+          .then(function(res){
+            if (res.error || !res.data) return;
+            lombaParticipants = res.data.map(function(r){
+              return {
+                id: r.id, createdAt: new Date(r.created_at).getTime(),
+                name: r.nama, email: r.email, phone: r.hp, link: r.link_ig,
+                status: r.status || "Terdaftar — Gratis",
+                follow: r.follow_tag ? "Terkonfirmasi" : "-",
+                kategori: r.kategori || "Belum Dinilai",
+                catatan: r.catatan || "",
+                pemenang: r.pemenang || "Belum Ditentukan"
+              };
+            });
+            renderLombaAdmin();
+          });
+      }
+      function saveLombaField(id, field, value){
+        var client = getLombaSb();
+        if (!client) return;
+        var patch = {}; patch[field] = value;
+        client.from("lomba_poster").update(patch).eq("id", id).then(function(){});
+      }
       function filteredLombaParticipants(){
         var q = lombaAdminState.q.toLowerCase();
         return lombaParticipants.filter(function(p){
@@ -4099,7 +4139,7 @@
         var terbaik = lombaParticipants.filter(function(p){ return p.pemenang === "Juara Terbaik"; }).length;
         var terpopuler = lombaParticipants.filter(function(p){ return p.pemenang === "Juara Terpopuler"; }).length;
         stats.innerHTML =
-          statHTML(lombaParticipants.length, "Total Peserta (Sesi Ini)")
+          statHTML(lombaParticipants.length, "Total Peserta")
           + statHTML(lombaParticipants.length, "Terdaftar — Gratis")
           + statHTML(terbaik, "Juara Terbaik")
           + statHTML(terpopuler, "Juara Terpopuler");
@@ -4127,8 +4167,8 @@
           $("#lombaAdminEmptyTitle").textContent = "Tidak ada peserta yang cocok";
           $("#lombaAdminEmptyText").textContent = "Coba ubah kata pencarian atau filter kategori penilaian / status pemenang di atas.";
         } else if (!rows.length){
-          $("#lombaAdminEmptyTitle").textContent = "Belum ada peserta terdaftar di sesi ini";
-          $("#lombaAdminEmptyText").textContent = "Pendaftaran Lomba Poster Digital yang berhasil dikirim dari sesi browser ini akan muncul otomatis di tabel ini.";
+          $("#lombaAdminEmptyTitle").textContent = "Belum ada peserta terdaftar";
+          $("#lombaAdminEmptyText").textContent = "Pendaftaran Lomba Poster Digital yang masuk akan muncul otomatis di tabel ini. Tabel ini hanya bisa dibaca akun panitia yang sedang login.";
         }
         $$("[data-lomba-field]", $("#lombaAdminTableBody")).forEach(function(el){
           if (el.getAttribute("data-lomba-field") === "catatan"){
@@ -4144,7 +4184,8 @@
             lombaParticipants.forEach(function(p){ if (p.id === id) found = p; });
             if (!found) return;
             found[field] = el.value;
-            if (field === "catatan"){ toast("Catatan juri tersimpan di sesi ini."); return; }
+            saveLombaField(id, field, el.value);
+            if (field === "catatan"){ toast("Catatan juri tersimpan."); return; }
             renderLombaAdmin();
             if (field === "pemenang") toast(found.name + ": " + found.pemenang + ".");
             else toast("Kategori penilaian " + found.name + ": " + found.kategori + ".");
@@ -4186,6 +4227,7 @@
         $("#lombaDlXlsxBtn").addEventListener("click", downloadLombaXLSX);
         $("#lombaDlCsvBtn").addEventListener("click", downloadLombaCSV);
         renderLombaAdmin();
+        loadLombaFromSupabase();
       }
 
       /* ============ VALIDASI & CHECK-IN (mesin bersama peserta + panitia) ============ */
@@ -4844,6 +4886,17 @@
         };
         lombaParticipants.push(participant);
         renderLombaAdmin();
+        (function(){
+          var client = getLombaSb();
+          if (!client){ toast("Pendaftaran belum terkirim ke panitia. Periksa koneksi lalu coba lagi."); return; }
+          client.from("lomba_poster").insert({
+            id: participant.id, nama: name, email: email, hp: phone,
+            link_ig: link, follow_tag: true, status: participant.status
+          }).then(function(res){
+            if (res.error) toast("Pendaftaran belum terkirim ke panitia. Coba kirim lagi atau hubungi panitia HIMATIK.");
+            else toast("Pendaftaran terkirim ke panitia. No. registrasi " + participant.id + ".");
+          });
+        })();
         var whenText = fmtDate(now) + ", " + fmtTime(now) + " WIB";
         lombaRegText = "Pendaftaran Lomba Poster Digital — GALAXY NAWASENA\n"
           + "No. Registrasi: " + participant.id
@@ -4866,9 +4919,10 @@
         var success = $("#lombaSuccess");
         success.classList.remove("hidden");
         success.scrollIntoView({ behavior:"smooth", block:"center" });
-        toast("Terdaftar — Gratis. No. registrasi " + participant.id + " masuk tabel peserta sesi ini.");
+        toast("Terdaftar — Gratis. No. registrasi " + participant.id + ".");
       });
       $("#lombaAdminBtn").addEventListener("click", function(){
+        loadLombaFromSupabase();
         goTo("rekap");
         /* Lompat langsung (bukan smooth) supaya tidak bertabrakan dengan
            scroll-ke-atas saat ganti halaman dan mendarat tepat di tabel. */
