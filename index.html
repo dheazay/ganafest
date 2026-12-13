@@ -621,13 +621,9 @@
       #firstLoad.done{opacity:0;pointer-events:none}
       #firstLoad .fl-wrap{position:relative;width:132px}
       #firstLoad img{width:132px;height:auto;display:block}
-      #firstLoad .fl-skema{opacity:.9;
-        -webkit-mask-image:conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 var(--flA,0deg),transparent var(--flA,0deg));
-        mask-image:conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 var(--flA,0deg),transparent var(--flA,0deg));
-        animation:flDraw 1.15s linear forwards}
-      @property --flA{syntax:'<angle>';initial-value:0deg;inherits:false}
-      @keyframes flDraw{to{--flA:360deg}}
-      #firstLoad .fl-color{position:absolute;inset:0;clip-path:polygon(100% 0,100% 0,100% 0);animation:flColor 1.25s ease 1.15s forwards}
+      #firstLoad .fl-skema{opacity:.95}
+            @keyframes flDraw{to{--flA:360deg}}
+      #firstLoad .fl-color{position:absolute;inset:0;clip-path:polygon(100% 0,100% 0,100% 0)}
       @keyframes flColor{0%{clip-path:polygon(100% 0,100% 0,100% 0)}100%{clip-path:polygon(100% 0,-60% 0,100% 160%)}}
       @media (prefers-reduced-motion: reduce){#firstLoad{display:none}}
 
@@ -1494,10 +1490,9 @@
 #firstLoad.done{opacity:0;pointer-events:none}
 #firstLoad .fl-wrap{position:relative;width:132px}
 #firstLoad img{width:132px;height:auto;display:block}
-#firstLoad .fl-skema{opacity:.9;-webkit-mask-image:conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 var(--flA,0deg),transparent var(--flA,0deg));mask-image:conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 var(--flA,0deg),transparent var(--flA,0deg));animation:flDraw 1.15s linear forwards}
-@property --flA{syntax:'<angle>';initial-value:0deg;inherits:false}
+#firstLoad .fl-skema{opacity:.95}
 @keyframes flDraw{to{--flA:360deg}}
-#firstLoad .fl-color{position:absolute;inset:0;clip-path:polygon(100% 0,100% 0,100% 0);animation:flColor 1.25s ease 1.15s forwards}
+#firstLoad .fl-color{position:absolute;inset:0;clip-path:polygon(100% 0,100% 0,100% 0)}
 @keyframes flColor{0%{clip-path:polygon(100% 0,100% 0,100% 0)}100%{clip-path:polygon(100% 0,-60% 0,100% 160%)}}
 @media (prefers-reduced-motion: reduce){#firstLoad{display:none}}
 </style>
@@ -1505,7 +1500,18 @@
 <script>
 (function(){var el=document.getElementById("firstLoad");if(!el)return;
 try{if(sessionStorage.getItem("ganafest-loaded")){el.remove();return;}sessionStorage.setItem("ganafest-loaded","1");}catch(e){}
-setTimeout(function(){el.classList.add("done");setTimeout(function(){el.remove();},500);},2550);})();
+var sk=el.querySelector(".fl-skema"),co=el.querySelector(".fl-color"),t0=null;
+function frame(ts){if(!t0)t0=ts;var t=(ts-t0)/1000;
+if(t<1.15){var a=Math.max(0,Math.min(360,t/1.15*360));
+var m="conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 "+a+"deg,transparent "+a+"deg)";
+sk.style.webkitMaskImage=m;sk.style.maskImage=m;}
+else{sk.style.webkitMaskImage="none";sk.style.maskImage="none";
+var e=Math.max(0,Math.min(1,(t-1.15)/1.25));e=e*e*(3-2*e);
+var x=100-160*e,y=160*e;
+co.style.clipPath="polygon(100% 0,"+x+"% 0,100% "+y+"%)";}
+if(t<2.55)requestAnimationFrame(frame);
+else{el.classList.add("done");setTimeout(function(){el.remove();},500);}}
+requestAnimationFrame(frame);})();
 </script>
 
 
