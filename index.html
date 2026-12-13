@@ -2670,8 +2670,7 @@ setTimeout(finish,7000);}else{setTimeout(finish,4000);}})();
             <div class="lg-row"><span class="k">Email</span><span class="v" id="lgRowEmail">—</span></div>
             <div class="lg-row"><span class="k">No. HP / WhatsApp</span><span class="v" id="lgRowPhone">—</span></div>
           </div>
-          <button class="lg-btn" id="lgBackHome" type="button"><span>Kembali ke Beranda</span></button>
-          <button class="lg-btn-outline" id="lgLogout" type="button">Keluar</button>
+          <button class="lg-btn-outline" id="lgLogout" type="button" aria-label="Keluar" title="Keluar" style="width:56px;height:56px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;padding:0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
         </section>
 
         <p class="lg-note">Dengan melanjutkan, kamu menyetujui <a href="privacy.html">Kebijakan Privasi</a> ganafest — Galaxy Nawasena Festival.</p>
@@ -4785,14 +4784,11 @@ setTimeout(finish,7000);}else{setTimeout(finish,4000);}})();
       $("#bnavProfile").addEventListener("click", openAuth);
       $("[data-close-auth]").addEventListener("click", closeAuth);
       $("#authOverlay").addEventListener("click", function(e){ if (e.target === this) closeAuth(); });
-      $("#lgBackHome").addEventListener("click", closeAuth);
       $("#lgLogout").addEventListener("click", function(){
         var btn = this;
         btn.disabled = true;
-        btn.textContent = "Keluar…";
         var done = function(){
           btn.disabled = false;
-          btn.textContent = "Keluar";
           lgSetLoggedOut();
           closeAuth();
           toast("Kamu sudah keluar. Sampai jumpa!");
