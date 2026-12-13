@@ -616,6 +616,21 @@
       #tabAnim.show .ta-text{animation:taText .55s ease forwards}
       @keyframes taText{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
       @media (prefers-reduced-motion: reduce){#tabAnim{display:none}}
+      /* Loading pertama masuk: kupu-kupu digambar dari antena kanan atas, warna mengalir */
+      #firstLoad{position:fixed;inset:0;z-index:500;background:#3d1470;display:flex;align-items:center;justify-content:center;transition:opacity .45s ease}
+      #firstLoad.done{opacity:0;pointer-events:none}
+      #firstLoad .fl-wrap{position:relative;width:132px}
+      #firstLoad img{width:132px;height:auto;display:block}
+      #firstLoad .fl-skema{filter:grayscale(1) brightness(2.6) contrast(.55) sepia(1) hue-rotate(215deg) saturate(1.6);opacity:.55;
+        -webkit-mask-image:conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 var(--flA,0deg),transparent var(--flA,0deg));
+        mask-image:conic-gradient(from -60deg at 50% 50%,#000 0deg,#000 var(--flA,0deg),transparent var(--flA,0deg));
+        animation:flDraw 1.15s linear forwards}
+      @property --flA{syntax:'<angle>';initial-value:0deg;inherits:false}
+      @keyframes flDraw{to{--flA:360deg}}
+      #firstLoad .fl-color{position:absolute;inset:0;clip-path:polygon(100% 0,100% 0,100% 0);animation:flColor 1.25s ease 1.15s forwards}
+      @keyframes flColor{0%{clip-path:polygon(100% 0,100% 0,100% 0)}100%{clip-path:polygon(100% 0,-60% 0,100% 160%)}}
+      @media (prefers-reduced-motion: reduce){#firstLoad{display:none}}
+
       .lg-google-btn{
         width:100%;height:58px;border-radius:14px;margin-top:30px;
         display:flex;align-items:center;justify-content:center;gap:12px;
@@ -5350,5 +5365,16 @@
       </div>
       <div class="ta-text">ganafest</div>
     </div>
+
+    <div id="firstLoad" aria-hidden="true"><div class="fl-wrap"><img class="fl-skema" alt="" /><img class="fl-color" alt="" /></div></div>
+    <script>
+      (function(){
+        var el=document.getElementById("firstLoad"); if(!el) return;
+        try{ if(sessionStorage.getItem("ganafest-loaded")){ el.remove(); return; } sessionStorage.setItem("ganafest-loaded","1"); }catch(e){}
+        var src=document.querySelector("img.bfly");
+        if(src){ el.querySelectorAll("img").forEach(function(im){ im.src=src.src; }); }
+        setTimeout(function(){ el.classList.add("done"); setTimeout(function(){ el.remove(); },500); },2550);
+      })();
+    </script>
 </body>
 </html>
