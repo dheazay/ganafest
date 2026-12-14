@@ -4789,7 +4789,7 @@ setTimeout(finish,7000);}else{setTimeout(finish,4000);}})();
       }
       $("#loginBtn").addEventListener("click", openAuth);
       $("#bnavProfile").addEventListener("click", openAuth);
-      $("[data-close-auth]").addEventListener("click", closeAuth);
+      var closeAuthBtn = $("[data-close-auth]"); if (closeAuthBtn) closeAuthBtn.addEventListener("click", closeAuth);
       $("#authOverlay").addEventListener("click", function(e){ if (e.target === this) closeAuth(); });
       $("#lgContinue").addEventListener("click", closeAuth);
       $("#lgLogoutTop").addEventListener("click", function(){ $("#lgLogout").click(); });
